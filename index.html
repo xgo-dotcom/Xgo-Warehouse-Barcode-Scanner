@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xgo Warehouse Barcode Scanner AI v1000.0</title><style>*{box-sizing:border-box}body{margin:0;background:#050807;color:#d7ffe0;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:hidden}
+a{color:#5dff9a}.rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:#0a120d;border-right:1px solid #1e3a28;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:8px;overflow-y:auto;z-index:10}
+.rail button{width:48px;min-height:52px;background:#101c14;color:#d7ffe0;border:1px solid #234632;border-radius:12px;cursor:pointer;font-size:18px}
+.rail button small{display:block;font-size:8px}.rail button.active{background:#14532d;border-color:#5dff9a}.rail button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5dff9a;outline-offset:2px}
+main{margin-left:64px;padding:18px 14px 60px;max-width:980px}.hero,.card{background:#0a120d;border:1px solid #1e3a28;border-radius:16px;padding:18px;margin:0 0 16px}
+h1{font-size:28px;line-height:1.15}h2{color:#5dff9a}.badge{display:inline-block;border:1px solid #5dff9a;border-radius:999px;padding:3px 10px;font-size:12px;margin:2px}
+.warn{border-left:4px solid #ffb020;background:#171207;padding:12px;border-radius:8px}.honest{border-left:4px solid #5dff9a;background:#07170d;padding:12px;border-radius:8px}
+pre{background:#020403;border:1px solid #234632;border-radius:8px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+label{display:block;margin:10px 0}input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #234632;background:#020403;color:#d7ffe0;font:inherit}
+button.action{background:#14532d;color:#fff;border:1px solid #5dff9a;border-radius:10px;padding:12px 16px;cursor:pointer;font:inherit;margin:4px 4px 4px 0}
+button.ghost{background:#101c14;color:#d7ffe0;border:1px solid #234632;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;margin:4px 4px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{font-size:26px;color:#5dff9a}
+.zone{border:1px solid #234632;border-radius:12px;padding:12px;background:#020403}.zone.low{border-color:#ffb020}.zone button{width:100%}
+.item{border:1px solid #234632;border-radius:12px;padding:12px;margin:10px 0;background:#020403;word-break:break-word}.lowstock{color:#ffb020;font-weight:bold}
+video{width:100%;max-height:320px;background:#000;border-radius:12px;display:none}
+@media(max-width:480px){main{padding:14px 10px 50px;margin-left:58px}h1{font-size:24px}.rail{width:58px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Xgo SpaceX-Watch style pass: 3D watermark + spacey buttons + smaller clearer font */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;font-size:15.5px!important;font-weight:500;line-height:1.55!important;letter-spacing:.015em;color:#f8fbff}
+@media(max-width:640px){body{font-size:15px!important}}
+header,header.top,.hero{position:relative;overflow:hidden;isolation:isolate}
+.xgo-watermark{position:absolute;left:50%;top:50%;width:clamp(250px,68vw,390px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;opacity:.30;transform:translate(-50%,-50%) perspective(700px) rotateX(12deg) rotateY(-14deg);filter:drop-shadow(0 24px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(34,211,238,.55));-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);pointer-events:none;z-index:0;animation:xgoFloat 8s ease-in-out infinite}
+@media(max-width:640px){.xgo-watermark{width:min(330px,86vw);opacity:.27}}
+@keyframes xgoFloat{0%,100%{transform:translate(-50%,-52%) perspective(700px) rotateX(12deg) rotateY(-14deg)}50%{transform:translate(-50%,-47%) perspective(700px) rotateX(8deg) rotateY(-6deg) scale(1.03)}}
+header>*{position:relative;z-index:2}
+h1{text-shadow:0 3px 14px rgba(0,0,0,.9),0 0 22px rgba(34,211,238,.35)}
+nav.rail,.rail{perspective:520px}
+nav.rail button,.rail button{position:relative;overflow:visible;color:#eaf6ff!important;font-size:11.5px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,10,.9);background:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 30%,#bae6fd 50%,transparent 51%),radial-gradient(1.2px 1.2px at 62% 78%,#f0abfc 50%,transparent 51%),linear-gradient(145deg,rgba(168,85,247,.42),rgba(34,211,238,.28) 45%,rgba(3,12,24,.96))!important;border:1px solid rgba(103,232,249,.65)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(2,8,16,.85),0 4px 0 rgba(2,10,18,.95),0 9px 16px rgba(0,0,0,.5);transform-style:preserve-3d;transition:transform .22s cubic-bezier(.2,1.65,.35,1),box-shadow .22s;animation:railPopIn .48s cubic-bezier(.2,1.65,.35,1) backwards}
+@keyframes railPopIn{from{opacity:0;transform:translateY(12px) rotateX(-50deg) scale(.8)}60%{opacity:1;transform:translateY(-4px) rotateX(8deg) scale(1.07)}to{opacity:1;transform:none}}
+nav.rail button:hover,.rail button:hover,nav.rail button:focus-visible,.rail button:focus-visible{transform:translateY(-3px) rotateX(7deg) rotateY(-7deg) scale(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 0 rgba(2,10,18,.95),0 14px 22px rgba(0,0,0,.55),0 0 22px rgba(168,85,247,.65)}
+nav.rail button.on,.rail button.on,nav.rail button.active,.rail button.active{color:#fff!important;border-color:#fbbf24!important;transform:translateY(-2px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 rgba(2,10,18,.95),0 12px 20px rgba(0,0,0,.55),0 0 18px rgba(251,191,36,.55)}
+.xgo-diagram{background:rgba(3,12,24,.72);border:1px solid rgba(103,232,249,.4);border-radius:16px;padding:14px;margin:14px 0}
+.xgo-diagram svg{width:100%;height:auto;display:block}
+.xgo-diagram figcaption{font-size:13px;opacity:.9;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.xgo-watermark,nav.rail button,.rail button{animation:none!important;transition:none!important}}
+</style><link rel="icon" type="image/webp" href="data:image/webp;base64,UklGRtYKAABXRUJQVlA4IMoKAAAQUQCdASoAAQABPpVInUwlpC+lI3HKqfASiWcA0hMLfXzuBueE00TehCwezWPKArFeSmul/6AiTNEGR2FJZQvCGWBXQOVEu62qR60FItWWFgC8t2U2+lpd3MC73Kl1GAwyMD5a2o1c0ayJBhh5VKUWrzv74Jw+FuNsFn6MxE5HI2X1hAaPH/woIQJF7gYAIBeu6g1e1YDZrvnZgXQWcefcVmLeFGshSjIpjSClFGInMLaa4T8QJ+CjAYdTp5U0/lFy4V0B5AfrFsXEU4ry90Ypj6Bm515D0SoVqYFoDwjmVLv0wVKXJgcFuA854NTti2ngydSrehq1Ugr0ljggbptFy5jd7SSZCcvKfsw5cQTcytCWvjgsIWHZxfP0bpHm5M9nlZoSV49CVDs0opFm20CQm9w+yoWjHQBTFc1V+CplHMoKtkybrO9ceaPW10UGPk7999wkWhSBXsnBiuwx+H3dlqN8cLfFk9BJqGafQui260YDHlRANXKZXz38v7MQBcnZk1WealFAXJANR/ro53xhHASKRqP8QZrPF5c9ub99uLX42d6j/p/3QYcZJbBtbeMbFHBB2AonXhrZHc64JTeRXZP3jgVhWF/zYoCucl1dRCj3HDgB5Ych2XnX0j1AZhq26Ao9im9z//5zG94qEaxHdDslAzyXRQgS47apFH10kwERez6bnAHygv5IMSl7H4A4r/qxQm2Ee3p+dSajSJgrXUzNHjymlXkRtP8G4WoD/b69kq0fK37Ens6oVr7fGwhXFjH5EFcL3kyVG8nn7n1rjejh45XSCR7o3qFdd895//su1rtSxyi/QZjqt9pRWdUWkpXHzbGKy/JGeS8/y4udC0Jc06WYxmMELEFW8JLeMAAA/vqt2+K7Zw/H7xYTwCjMdDTlFY6IsoDWGuxmtKsIxINtkapttttcm8jQAf9PsoasU21GxzyA2nN1x/leBgAlc0CqEwQHnJW0GyYBkF01F4t8Ov3yuhMNfQ6iUhwFYEAZ25E61UdQ4spxDgDxAaqSXDck804xG8EtJSkFL0PggfSuBDmWVaCDPreV0QdIgOSBoHMFfR7lVjfLkFEdhZZNScX5IL+qLTrAnHDd4KoPe7SICsZ8n/v3AIUbI2X8xUXJeFxZ+F+z/3D6ar2j4vQLpE8smIt9OVGPwqr2asWqF4w6VQM/uNJNmUpSopeOpvEXVvKS9EgLCXU/WH0b/7zyZqfipcqiRvKRS69k2D5V0iLhpzM71QxqtAjn1L64UQzezd4jz+NwBw3mifHUXwaeYonlwpKRH11AksuGKzOge/6jDGAABL0VbnG+rHsGBivUpIOvM/8irjwn+ltdCanV+TuPFYmOQ46t4XZezoay6+ZE4HWE8Pfzih29tHG8w6ItPVDixFhAD2NX99mgnjD2Po2OVlajDHUAiXAJeDQrAeTw+yZWy/URlM+kE+WTz0QX3m2ovq7gw8v2iXrxhjvPvq2zaW8qgK7W22csIE0hEfbFzkNSkPdHIKZhFFLeFR5Lxr61ajg7TbPmuHfUMIUuikw+nKHMPORpxfo42LrgNoMSr3zfvyNoX9EOaXK76JDDMLJFgMig4ULsD0S6aRMLmydM7QIS63ZJQAIRCbvZt80ZIZHX7g6jiAi2nh2BSCywxSvUN02EgLPeVQ24jlivYiKSa2fJpiMDEmrP6NneF0IrYyECgdnrmqMAaSvTSYxpFFtc6ZYtK/6tYoD1JZvDwkEH4TzhlhIaW2ygDrcLyUxjbk4REfUi2qPedHmlsZg2JCNQhwkzVRUe72+fByFyZ/i7aqXTBZwvJ7GGi+Pj+tEAmy/oIYio0sDfUrs+h5kc50umJWSLqZeQYk8jHmnLJeL/hAMBveaI4nYH2eBlog+KkhPUvbJuFk3FX7JvJIkjXfjRLiHnPFx8K3LSMOfAK2DswlGSLmpIsY4dezJy3h6VjeQEkHQ18INZFwPTBh67pbTM8gQWidDaJBEVOgunoTgADfDhuqLQLcD+WM5aCDV4ByBHaCY5qo3qIGakFQUXFCKeyyq/Fz9o7p0hGIdUzSK8gQ9kWg1bxg18T6sC7YUUDoBVMIvpLux6+PrcP0kETu5iVablKDmfBUEDCrrxQNPGH2sh58HYalUAPVepTWZuPgTempd3K9CtLbylQ6OaXSKRg8CtpsotfRvUMwn7awsiQ00JQKcZX7jFLULa01Le5zNG5vAQsWMyLcz42yJaPuIkmu6bzTUHLsVipBam9iG/MFZXINsO9QYVLuR3bJpyZGjqpuLCDjocwBGVH3j3hBfJoxfXYtPh0PKWwiIWk3Ol1A/DeTxicSNFr2LTfzwP9JMbl7PIkIrQjB0+p3AcJfNsc5NXCgaB0kitS+jPY/I9CktCagZ1ytZEsRunWlzg2woQO7s+mgm1eMinvWW6dl4G9OCQTqBYTpKWTSY0odFmdn78WkaiQixbvPQDxbbWzPEDbs7w7WuPoIwjTw6rdLNVFjdlplGGK2mBhoJgrIUyujgxUJQEMyVMDhKF2zdOAVEqiJ6W6aVKlJ5YCIsBq6/ClnqVKYp1aswh6Ir4BtYiliR3Ml15dAoQWR2K2eHHkNPj5bOCHitoPLzzB6tbD2FpH1QID1T4A0exhhLtEAx5H0D0v1+zUcOY+gg3cIYmqlMu6UqPw8xmS3w9kou7igxnLkaptg8D7F+caROCQovaMboch1teVeVJvc6KHbpFNmsqz1m0ebVGuo4F2XWV6snGXn0PcmB18cqnlY4ojdymS2gIBswU9zlKHNi/9zbd9uYc/Vi9LmFYwN4U6MIkV/lIdh/aZglEG1kYmavNdLw5Iz/qz0MueSdt+EpFH0Z84QcpVdZgjioHTsBeQemYHyPwH0/cjYBKiC07GEY8vOuDr+6ImjEfjEInoD+B9pC+cWj/ySb6KUF5KEi1BvEb5QNSdmNyY2Plrzbtp3/Y1nanI6q538dLCoAdYOKCABz9CvwmLZInreesUGbNs0kb+nSxVQkN6DuAglT1izLQVun8WvoXDdqFH301CEZiOirF/QJciAi12xOLIRsH49PSjmyd3Gwryim7YD3p/HF1oiVoYqVOMhqlkqOHbOSOn0yJnRW0pD2XE9c53RqTUgrDiSP1zhUOW3AvsNSOzOQjiR3g9DOjMYEcFdG8SCAtF5ICJyBZbr4oLF2I0wcsVFOUVlmEocHgwDYCkqrQyJNcw4iaeeC3j9c2A0+qfsaZ6ssWfvu20ZPxVIAHxHtB3nWWZqvwQvYwsZbaVVQPPXa+VOjxWv7skjVAavDpUi68w1e5aomnmZPRvPL3GPmHglbmHS92pQ1KlbD1nf9I/ztwCn3sHyCqgqPkYmdQ0GzhCW815yoJl2jAUEz/7mtFVBiHT4ngeZhnHshASfP77mhGfGfcCDOmxRD8MsnrMwFs/cI9KSPanFRU7uWbavtWjZNsGFvb9IsieldCaT6QzOrcGq185nyp/B8GWBhUAlTHfkm+mXsIynPGFwkb8hDL+YEVVLaTHojIM6LQCZI/yfY0gSPeOUKay+ePqsyGQk8+WDMMIdSTMPlM8wbcBwsK0jSlCavJ4N5MZeEldy06r43diMdPES0PNtNw9DlEOdbXWIBCcMXTyuqg79EhzSlq48Dk/C2jy1IElaBci6Xa6VcB1r/CUEAnTGSy3oRHaVEHwAAAAAAApuVQAA==">
+</head>
+<body><nav class="rail" aria-label="Sections">
+<button data-go="home" aria-label="Home">🏠<small>Home</small></button>
+<button data-go="scan" aria-label="Scan">📷<small>Scan</small></button>
+<button data-go="zones" aria-label="Zones">🗺️<small>Zones</small></button>
+<button data-go="inventory" aria-label="Inventory">📦<small>Stock</small></button>
+<button data-go="export" aria-label="Export">⬇️<small>Export</small></button>
+<button data-go="guide" aria-label="Guide">📖<small>Guide</small></button></nav>
+<main>
+<header class="hero" id="home"><img class="xgo-watermark" src="data:image/webp;base64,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" alt="" aria-hidden="true" title="AI-generated illustration"><span class="badge">Xgo</span><span class="badge">v1000.0</span><span class="badge">US$19</span><span class="badge">Offline-first</span><span class="badge">Wide-area</span>
+<h1>Xgo Warehouse Barcode Scanner AI</h1>
+<p>Scan wider warehouse areas zone by zone — aisles, bays and levels — with manual entry, optional camera scanning, smart local sorting and duplicate detection.</p>
+<div class="honest"><strong>Honest limits:</strong> <span id="honest"></span></div>
+<p>By Joel Garland / Xgo. Ask first before coding — pull request only, moelzy merges.</p>
+<div class="grid">
+<div class="zone"><div class="stat" id="statSkus">0</div>SKUs</div>
+<div class="zone"><div class="stat" id="statUnits">0</div>Total units</div>
+<div class="zone"><div class="stat" id="statZones">0</div>Zones used</div>
+<div class="zone"><div class="stat" id="statLow">0</div>Low stock</div>
+</div></header>
+
+<section class="card" id="scan"><h2>📷 Scan / add item</h2>
+<p>Manual entry always works. Camera scanning is optional and only starts if you tap the button and your browser grants permission.</p>
+<label>Barcode *<input id="barcode" inputmode="numeric" autocomplete="off" placeholder="e.g. 9300605123456"></label>
+<label>Product name<input id="name" placeholder="e.g. Cardboard boxes large"></label>
+<div class="grid">
+<label>Quantity<input id="qty" type="number" min="1" value="1"></label>
+<label>Aisle<input id="aisle" value="A" maxlength="4"></label>
+<label>Bay<input id="bay" type="number" min="1" value="1"></label>
+<label>Level<input id="level" type="number" min="1" value="1"></label>
+<label>Low-stock alert at<input id="threshold" type="number" min="0" value="5"></label>
+</div>
+<button class="action" id="addBtn">Add / merge item</button>
+<button class="ghost" id="clearFormBtn">Clear form</button>
+<p id="scanMsg" role="status"></p>
+<h3>Optional camera scan</h3>
+<p id="cameraNote">Camera is off. This page does not access your camera unless you tap Start camera, your browser supports BarcodeDetector, and you grant permission. Manual entry is the fallback.</p>
+<video id="video" playsinline muted></video>
+<button class="action" id="cameraBtn">Start camera scan</button>
+<button class="ghost" id="stopCameraBtn">Stop camera</button>
+<h3>Simulated wide-area scan</h3>
+<p>Demo only: simulates scanning a whole zone and adds clearly labelled sample stock so you can see the workflow. It does not read real barcodes.</p>
+<label>Zone to simulate<select id="simZone"></select></label>
+<button class="ghost" id="simBtn">Simulate wide-area scan</button>
+</section>
+
+<section class="card" id="zones"><h2>🗺️ Wide-area zones</h2>
+<p>Each zone is an aisle + bay. Tap a zone to filter inventory to that area. Zones with low stock are highlighted.</p>
+<div class="grid" id="zoneGrid"></div>
+<button class="ghost" id="showAllBtn">Show all zones</button>
+</section>
+
+<section class="card" id="inventory"><h2>📦 Inventory</h2>
+<label>Search barcode, name or location<input id="search" placeholder="Search stock..."></label>
+<div class="grid">
+<label>Sort (smart local rules)<select id="sort">
+<option value="location">Aisle / bay / level</option>
+<option value="low">Low stock first</option>
+<option value="name">Name A–Z</option>
+<option value="qtyDesc">Quantity high–low</option>
+<option value="qtyAsc">Quantity low–high</option>
+</select></label>
+<label>Filter<select id="filter">
+<option value="all">All stock</option>
+<option value="low">Low stock only</option>
+<option value="duplicates">Duplicate barcodes</option>
+</select></label>
+</div>
+<p id="dupMsg"></p>
+<div id="list"></div>
+</section>
+
+<section class="card" id="export"><h2>⬇️ Export / import</h2>
+<button class="action" id="csvBtn">Download CSV</button>
+<button class="action" id="jsonBtn">Download JSON</button>
+<button class="ghost" id="copyBtn">Copy JSON</button>
+<label>Import JSON<textarea id="importText" rows="5" placeholder="Paste exported JSON here"></textarea></label>
+<button class="ghost" id="importBtn">Import JSON</button>
+<button class="ghost" id="demoBtn">Load demo stock</button>
+<button class="ghost" id="deleteAllBtn">Delete all stock</button>
+<p id="exportMsg" role="status"></p>
+<pre id="preview"></pre>
+</section>
+
+<section class="card" id="guide"><h2>📖 Guide — step by step</h2>
+<figure class="xgo-diagram" aria-label="How Warehouse Barcode Scanner works diagram"><h3>📷 How it works — picture guide</h3><svg viewBox="0 0 640 170" role="img" aria-label="Step flow: Pick zone then Scan barcode then Check low stock then Export list"><title>Warehouse Barcode Scanner step flow</title><text x="320" y="30" text-anchor="middle" fill="#bae6fd" font-size="17" font-weight="bold">Warehouse Barcode Scanner: 4 easy steps</text><g><rect x="10" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="80" cy="82" r="17" fill="#7c3aed"/><text x="80" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">1</text><text x="80" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Pick zone</text></g><text x="160" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="170" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="240" cy="82" r="17" fill="#7c3aed"/><text x="240" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">2</text><text x="240" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Scan barcode</text></g><text x="320" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="330" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="400" cy="82" r="17" fill="#7c3aed"/><text x="400" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">3</text><text x="400" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Check low stock</text></g><text x="480" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="490" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="560" cy="82" r="17" fill="#7c3aed"/><text x="560" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">4</text><text x="560" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Export list</text></g></svg><figcaption>Follow steps 1 to 4 in order. Camera only with permission — manual entry always works.</figcaption></figure>
+<ol>
+<li>Pick a zone: aisle, bay and level where you are standing.</li>
+<li>Scan with camera if supported, or type/paste the barcode manually.</li>
+<li>Add name and quantity. Same barcode + same location merges automatically — duplicate detection warns if the same barcode lives in another zone.</li>
+<li>Move to the next bay and repeat — that is the wide-area workflow.</li>
+<li>Check Zones for low-stock areas, search Inventory, then export CSV/JSON for your records.</li>
+</ol>
+<div class="warn"><strong>Safety:</strong> Watch forklifts and follow your workplace rules. Never walk while staring at a screen. This app does not replace your warehouse management system.</div>
+<p>Privacy: stock is saved in localStorage on this device only. No cloud, no account, no tracking. Clearing browser data deletes it — export is your backup.</p>
+</section>
+</main>
+<script>
+const KEY='xgo-warehouse-barcode-scanner-v1000';
+const $=id=>document.getElementById(id);
+const honest='No fake AI: smart sorting and duplicate detection are local rules on this device. Camera only with your permission and browser BarcodeDetector support; simulated scan is demo sample stock, not real barcode reading. Not a warehouse management system.';
+$('honest').textContent=honest;
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
+let zoneFilter='';
+const demo=[
+ {barcode:'9300605000011',name:'Cardboard boxes large',qty:42,aisle:'A',bay:1,level:1,threshold:10},
+ {barcode:'9300605000028',name:'Packing tape rolls',qty:8,aisle:'A',bay:1,level:2,threshold:10},
+ {barcode:'9300605000035',name:'Safety gloves pairs',qty:120,aisle:'B',bay:3,level:1,threshold:20},
+ {barcode:'9300605000042',name:'Pallet wrap',qty:4,aisle:'B',bay:3,level:2,threshold:6},
+ {barcode:'9300605000059',name:'Labels A4 sheets',qty:65,aisle:'C',bay:2,level:1,threshold:15}
+];
+const simSamples=[
+ {barcode:'SIM-1001',name:'Simulated cartons',qty:24,threshold:10},
+ {barcode:'SIM-1002',name:'Simulated bottles crate',qty:6,threshold:10},
+ {barcode:'SIM-1003',name:'Simulated tools box',qty:18,threshold:5}
+];
+function loc(it){return it.aisle+'-'+it.bay+'-L'+it.level}
+function zoneOf(it){return it.aisle+'-'+it.bay}
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function duplicateBarcodes(){const seen={},dups=new Set();items.forEach(it=>{if(seen[it.barcode])dups.add(it.barcode);seen[it.barcode]=1});return dups}
+function addItem(it){
+ const existing=items.find(x=>x.barcode===it.barcode&&loc(x)===loc(it));
+ const elsewhere=items.filter(x=>x.barcode===it.barcode&&loc(x)!==loc(it));
+ if(existing){existing.qty+=it.qty;existing.name=it.name||existing.name;existing.threshold=it.threshold}
+ else items.push(it);
+ save();
+ return {merged:!!existing,elsewhere:elsewhere.map(loc)};
+}
+function sorted(list){
+ const mode=$('sort').value;const a=[...list];
+ if(mode==='low')a.sort((x,y)=>((x.qty<=x.threshold?0:1)-(y.qty<=y.threshold?0:1))||x.qty-y.qty);
+ else if(mode==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
+ else if(mode==='qtyDesc')a.sort((x,y)=>y.qty-x.qty);
+ else if(mode==='qtyAsc')a.sort((x,y)=>x.qty-y.qty);
+ else a.sort((x,y)=>loc(x).localeCompare(loc(y),undefined,{numeric:true})||x.name.localeCompare(y.name));
+ return a;
+}
+function render(){
+ $('statSkus').textContent=items.length;
+ $('statUnits').textContent=items.reduce((s,x)=>s+x.qty,0);
+ $('statZones').textContent=new Set(items.map(zoneOf)).size;
+ $('statLow').textContent=items.filter(x=>x.qty<=x.threshold).length;
+ // zones A-D x bays 1-6 picker for simulation
+ const sim=$('simZone');if(!sim.options.length){['A','B','C','D'].forEach(a=>{for(let b=1;b<=6;b++){const o=document.createElement('option');o.value=a+'-'+b;o.textContent='Aisle '+a+' Bay '+b;sim.appendChild(o)}})}
+ const zones={};items.forEach(it=>{const z=zoneOf(it);zones[z]=zones[z]||{units:0,skus:0,low:0};zones[z].units+=it.qty;zones[z].skus++;if(it.qty<=it.threshold)zones[z].low++});
+ $('zoneGrid').innerHTML=Object.keys(zones).sort().map(z=>'<div class="zone'+(zones[z].low?' low':'')+'"><strong>Zone '+esc(z)+'</strong><br>'+zones[z].skus+' SKUs · '+zones[z].units+' units'+(zones[z].low?'<br><span class="lowstock">'+zones[z].low+' low stock</span>':'')+'<br><button class="ghost" data-zone="'+esc(z)+'">View zone</button></div>').join('')||'<p>No stock yet. Add an item or load demo stock.</p>';
+ document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{zoneFilter=b.dataset.zone;$('search').value='';render();document.getElementById('inventory').scrollIntoView({behavior:'smooth'})});
+ const dups=duplicateBarcodes();
+ $('dupMsg').textContent=dups.size?('Duplicate detection: '+dups.size+' barcode(s) in more than one location: '+[...dups].join(', ')):'Duplicate detection: no duplicate barcodes across locations.';
+ const q=$('search').value.trim().toLowerCase();const f=$('filter').value;
+ let list=items.filter(it=>(!zoneFilter||zoneOf(it)===zoneFilter)&&(!q||(it.barcode+' '+it.name+' '+loc(it)).toLowerCase().includes(q))&&(f==='all'||(f==='low'&&it.qty<=it.threshold)||(f==='duplicates'&&dups.has(it.barcode))));
+ list=sorted(list);
+ $('list').innerHTML=list.map(it=>{const i=items.indexOf(it);return '<div class="item"><strong>'+esc(it.name||'(no name)')+'</strong> '+(it.qty<=it.threshold?'<span class="lowstock">LOW STOCK</span>':'')+'<br>Barcode: '+esc(it.barcode)+'<br>Location: '+esc(loc(it))+' · Qty: <strong>'+it.qty+'</strong> · Alert at: '+it.threshold+'<br><button class="ghost" data-dec="'+i+'">−1</button><button class="ghost" data-inc="'+i+'">+1</button><button class="ghost" data-del="'+i+'">Delete</button></div>'}).join('')||'<p>No matching stock.</p>';
+ document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{items[+b.dataset.inc].qty++;save()});
+ document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.dec];it.qty=Math.max(0,it.qty-1);save()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.del,1);save()});
+ $('preview').textContent=JSON.stringify(items,null,2);
+}
+$('addBtn').onclick=()=>{
+ const barcode=$('barcode').value.trim();if(!barcode){$('scanMsg').textContent='Enter a barcode first.';return}
+ const it={barcode,name:$('name').value.trim()||'Unnamed item',qty:Math.max(1,parseInt($('qty').value)||1),aisle:($('aisle').value.trim()||'A').toUpperCase(),bay:Math.max(1,parseInt($('bay').value)||1),level:Math.max(1,parseInt($('level').value)||1),threshold:Math.max(0,parseInt($('threshold').value)||0)};
+ const r=addItem(it);
+ $('scanMsg').textContent=(r.merged?'Merged with existing stock at '+loc(it)+'. ':'Added at '+loc(it)+'. ')+(r.elsewhere.length?'Duplicate warning: same barcode also at '+r.elsewhere.join(', ')+'.':'');
+ $('barcode').value='';$('barcode').focus();
+};
+$('clearFormBtn').onclick=()=>{$('barcode').value='';$('name').value='';$('qty').value=1;$('scanMsg').textContent=''};
+$('simBtn').onclick=()=>{
+ const [aisle,bay]=$('simZone').value.split('-');
+ simSamples.forEach((s,i)=>addItem({barcode:s.barcode,name:s.name,qty:s.qty,aisle,bay:+bay,level:i+1,threshold:s.threshold}));
+ $('scanMsg').textContent='Simulated wide-area scan complete for zone '+aisle+'-'+bay+' — sample stock added (demo only).';
+};
+$('showAllBtn').onclick=()=>{zoneFilter='';render()};
+$('search').oninput=render;$('sort').onchange=render;$('filter').onchange=render;
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function toCSV(){const rows=[['barcode','name','qty','aisle','bay','level','location','threshold','low_stock']];sorted(items).forEach(it=>rows.push([it.barcode,it.name,it.qty,it.aisle,it.bay,it.level,loc(it),it.threshold,it.qty<=it.threshold?'yes':'no']));return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')}
+$('csvBtn').onclick=()=>{download('xgo-warehouse-stock.csv',toCSV(),'text/csv');$('exportMsg').textContent='CSV downloaded.'};
+$('jsonBtn').onclick=()=>{download('xgo-warehouse-stock.json',JSON.stringify(items,null,2),'application/json');$('exportMsg').textContent='JSON downloaded.'};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items,null,2));$('exportMsg').textContent='JSON copied.'}catch(e){$('exportMsg').textContent='Copy blocked by browser — use Download JSON.'}};
+$('importBtn').onclick=()=>{try{const data=JSON.parse($('importText').value);if(!Array.isArray(data))throw new Error('not array');items=data.filter(x=>x&&x.barcode).map(x=>({barcode:String(x.barcode),name:String(x.name||'Unnamed item'),qty:Math.max(0,parseInt(x.qty)||0),aisle:String(x.aisle||'A').toUpperCase(),bay:Math.max(1,parseInt(x.bay)||1),level:Math.max(1,parseInt(x.level)||1),threshold:Math.max(0,parseInt(x.threshold)||0)}));save();$('exportMsg').textContent='Imported '+items.length+' items.'}catch(e){$('exportMsg').textContent='Import failed: paste valid exported JSON.'}};
+$('demoBtn').onclick=()=>{demo.forEach(d=>addItem({...d}));$('exportMsg').textContent='Demo stock loaded.'};
+$('deleteAllBtn').onclick=()=>{if(confirm('Delete all stock on this device?')){items=[];zoneFilter='';save();$('exportMsg').textContent='All stock deleted.'}};
+// Optional camera: only on tap, only with permission + BarcodeDetector
+let stream=null,scanning=false;
+async function stopCamera(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('video').style.display='none';$('cameraNote').textContent='Camera is off. Manual entry always works.'}
+$('stopCameraBtn').onclick=stopCamera;
+$('cameraBtn').onclick=async()=>{
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('cameraNote').textContent='Camera barcode scanning is not supported in this browser. Use manual entry — it always works.';return}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const v=$('video');v.srcObject=stream;v.style.display='block';await v.play();
+  const detector=new BarcodeDetector();scanning=true;
+  $('cameraNote').textContent='Camera on with your permission. Point at a barcode; tap Stop camera when done.';
+  const tick=async()=>{if(!scanning)return;try{const codes=await detector.detect(v);if(codes&&codes[0]&&codes[0].rawValue){$('barcode').value=codes[0].rawValue;$('scanMsg').textContent='Scanned: '+codes[0].rawValue+' — check details, then Add.';await stopCamera();return}}catch(e){}requestAnimationFrame(tick)};
+  tick();
+ }catch(e){$('cameraNote').textContent='Camera permission denied or unavailable. Use manual entry — it always works.'}
+};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-go]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'})});
+render();
+</script></body></html>
